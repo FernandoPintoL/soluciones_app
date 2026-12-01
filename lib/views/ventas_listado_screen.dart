@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../config/colores_app.dart';
-
 import '../models/venta_app.dart';
 import '../models/venta_listado.dart';
 import '../services/api_errors.dart';
 import '../services/ventas_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/etiquetas_venta.dart';
 import 'venta_detalle_screen.dart';
+import 'venta_nueva_screen.dart';
 
 /// Listado de ventas con filtros (número o cliente, fechas, estado de pago, tipo de pago),
 /// paginado con scroll infinito. Por defecto muestra las ventas de hoy.
@@ -163,6 +163,15 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
     _recargar();
   }
 
+  /// Abre la pantalla de nueva venta; al volver se recarga el listado.
+  Future<void> _nuevaVenta() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const VentaNuevaScreen()),
+    );
+    if (mounted) _recargar();
+  }
+
   Future<void> _abrirDetalle(VentaListado v) async {
     await Navigator.push(
       context,
@@ -214,6 +223,8 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text('Ventas'),
         actions: [
           IconButton(
@@ -224,6 +235,11 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
         ],
       ),
       drawer: const AppDrawer(currentRoute: 'ventas'),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _nuevaVenta,
+        icon: const Icon(Icons.add),
+        label: const Text('Nueva venta'),
+      ),
       body: Column(
         children: [
           Padding(
@@ -236,6 +252,12 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: 'Número, ID o cliente',
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: valor.text.isEmpty
                       ? null
@@ -306,9 +328,18 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
         itemCount: _items.length + (conPie ? 1 : 0),
         itemBuilder: (_, i) {
           if (i >= _items.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            // Carga automática al llegar al final; el botón es respaldo si no dispara
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: _cargando
+                    ? const CircularProgressIndicator(strokeWidth: 2)
+                    : TextButton.icon(
+                        onPressed: () => _cargarPagina(_req),
+                        icon: const Icon(Icons.expand_more),
+                        label: const Text('Cargar más'),
+                      ),
+              ),
             );
           }
           return _tarjetaVenta(_items[i]);
@@ -319,9 +350,17 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
 
   Widget _tarjetaVenta(VentaListado v) {
     final theme = Theme.of(context);
-    final estado = AppColores.estado(context);
+    final colores = theme.colorScheme;
+    // Estilo plano: sin sombra, con borde fino y color de superficie
     return Card(
+      elevation: 0,
       margin: const EdgeInsets.only(bottom: 8),
+      color: colores.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colores.outlineVariant),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => _abrirDetalle(v),
@@ -347,22 +386,51 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  v.clienteNombre.isEmpty ? 'Sin cliente' : v.clienteNombre,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Icon(
+                      Icons.person_outline,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        v.clienteNombre.isEmpty ? 'Sin cliente' : v.clienteNombre,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: v.clienteNombre.isEmpty
+                            ? theme.textTheme.bodyMedium?.copyWith(
+                                fontStyle: FontStyle.italic,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              )
+                            : theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    if (v.anulada)
-                      _etiqueta('ANULADA', estado.rojo, Colors.white)
-                    else
-                      _etiqueta(
-                        v.estadoPago.isEmpty ? 'SIN PAGO' : v.estadoPago,
-                        _colorEstadoPago(v.estadoPago),
-                        Colors.white,
+                    EtiquetaEstado(
+                      texto: textoEstadoDocumento(
+                        v.estadoDocumentoNombre,
+                        v.estadoDocumentoCodigo,
                       ),
+                      color: colorEstadoDocumento(
+                        context,
+                        v.estadoDocumentoCodigo,
+                        v.estadoDocumentoColor,
+                      ),
+                    ),
+                    // Una venta anulada ya muestra su estado de documento; el de pago no aplica
+                    if (!v.anulada) ...[
+                      const SizedBox(width: 8),
+                      EtiquetaEstado(
+                        texto: textoEstadoPago(v.estadoPago),
+                        color: colorEstadoPago(context, v.estadoPago),
+                      ),
+                    ],
                     const SizedBox(width: 8),
                     if (v.tipoPagoNombre.isNotEmpty)
                       Expanded(
@@ -376,9 +444,11 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
                     const Spacer(),
                     Text(
                       'Bs ${v.total.toStringAsFixed(2)}',
-                      style: const TextStyle(
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        decoration: v.anulada
+                            ? TextDecoration.lineThrough
+                            : null,
                       ),
                     ),
                   ],
@@ -389,36 +459,6 @@ class _VentasListadoScreenState extends State<VentasListadoScreen> {
         ),
       ),
     );
-  }
-
-  Widget _etiqueta(String texto, Color fondo, Color textoColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: fondo,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        texto,
-        style: TextStyle(
-          color: textoColor,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  Color _colorEstadoPago(String estadoPago) {
-    final estado = AppColores.estado(context);
-    switch (estadoPago) {
-      case 'PAGADO':
-        return estado.verde;
-      case 'PARCIAL':
-        return estado.naranja;
-      default:
-        return estado.rojo;
-    }
   }
 
   DateTime _soloFecha(DateTime d) => DateTime(d.year, d.month, d.day);

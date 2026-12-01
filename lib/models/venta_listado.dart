@@ -45,7 +45,9 @@ class VentaListado {
   final double total;
   final String estado; // texto del campo estado (ej. "Anulado")
   final String estadoPago; // PAGADO, PARCIAL, PENDIENTE
-  final String estadoDocumentoCodigo; // APROBADO, ANULADO
+  final String estadoDocumentoCodigo; // APROBADO, PENDIENTE, BORRADOR, FACTURADO, ANULADO, CANCELADO
+  final String estadoDocumentoNombre; // Texto para mostrar (ej. "Aprobado")
+  final String? estadoDocumentoColor; // Hex del backend (ej. "#10B981"), puede venir null
   final String clienteNombre;
   final String? clienteNit;
   final String tipoPagoNombre;
@@ -59,6 +61,8 @@ class VentaListado {
     required this.estado,
     required this.estadoPago,
     required this.estadoDocumentoCodigo,
+    required this.estadoDocumentoNombre,
+    required this.estadoDocumentoColor,
     required this.clienteNombre,
     required this.clienteNit,
     required this.tipoPagoNombre,
@@ -83,6 +87,12 @@ class VentaListado {
       estadoDocumentoCodigo: estadoDoc is Map
           ? _texto(estadoDoc['codigo']).toUpperCase()
           : '',
+      estadoDocumentoNombre: estadoDoc is Map
+          ? _texto(estadoDoc['nombre'])
+          : '',
+      estadoDocumentoColor: estadoDoc is Map && estadoDoc['color'] != null
+          ? _texto(estadoDoc['color'])
+          : null,
       clienteNombre: cliente is Map ? _texto(cliente['nombre']) : '',
       clienteNit: cliente is Map ? _texto(cliente['nit']) : null,
       tipoPagoNombre: tipoPago is Map ? _texto(tipoPago['nombre']) : '',
@@ -128,6 +138,8 @@ class VentaDetalle {
   final String observaciones;
   final String estadoDocumentoCodigo;
   final String estadoDocumentoNombre;
+  final String? estadoDocumentoColor;
+  final String estadoPago; // PAGADO, PARCIAL, PENDIENTE... (puede venir vacío)
   final String clienteNombre;
   final String? clienteNit;
   final String? clienteTelefono;
@@ -145,6 +157,8 @@ class VentaDetalle {
     required this.observaciones,
     required this.estadoDocumentoCodigo,
     required this.estadoDocumentoNombre,
+    required this.estadoDocumentoColor,
+    required this.estadoPago,
     required this.clienteNombre,
     required this.clienteNit,
     required this.clienteTelefono,
@@ -174,6 +188,10 @@ class VentaDetalle {
       estadoDocumentoNombre: estadoDoc is Map
           ? _texto(estadoDoc['nombre'])
           : '',
+      estadoDocumentoColor: estadoDoc is Map && estadoDoc['color'] != null
+          ? _texto(estadoDoc['color'])
+          : null,
+      estadoPago: _texto(json['estado_pago']).toUpperCase(),
       clienteNombre: cliente is Map ? _texto(cliente['nombre']) : '',
       clienteNit: cliente is Map ? _texto(cliente['nit']) : null,
       clienteTelefono: cliente is Map ? _texto(cliente['telefono']) : null,

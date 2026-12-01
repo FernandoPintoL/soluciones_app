@@ -1,7 +1,18 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Clave de subida para Play Store: android/key.properties (no va al repositorio)
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val tieneClaveDeSubida = keystorePropertiesFile.exists()
+if (tieneClaveDeSubida) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
@@ -29,11 +40,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Con android/key.properties se firma con la clave de subida.
+            // Sin ese archivo se usa la de debug (sirve para `flutter run --release`,
+            // pero Play Store no acepta esa firma: ver el aviso más abajo).
+            signingConfig = if (tieneClaveDeSubida) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -49,4 +74,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Impide generar un .aab para Play Store firmado con la clave de debug
+gradle.taskGraph.whenReady {
+    val generaAab = allTasks.any { it.name == "bundleRelease" }
+    if (generaAab && !tieneClaveDeSubida) {
+        throw GradleException(
+            "Falta android/key.properties: sin la clave de subida no se puede generar el .aab para Play Store. Ver android/key.properties.example"
+        )
+    }
 }

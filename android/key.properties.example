@@ -1,0 +1,16 @@
+# Copia este archivo como android/key.properties y completa los valores.
+# android/key.properties y los archivos .jks/.keystore están en .gitignore:
+# NUNCA los subas al repositorio ni los compartas.
+#
+# 1) Crear la clave de subida (una sola vez), desde la carpeta android/app:
+#    En PowerShell (el & es obligatorio cuando la ruta va entre comillas):
+#    & "C:\Program Files\Java\jdk-21\bin\keytool.exe" -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# 2) Llena los valores de abajo con las contraseñas que elegiste.
+#    Guarda el .jks y las contraseñas en un lugar seguro: si los pierdes,
+#    no podrás actualizar la app en Play Store.
+
+storePassword=CAMBIAR_CONTRASEÑA_DEL_ALMACEN
+keyPassword=CAMBIAR_CONTRASEÑA_DE_LA_CLAVE
+keyAlias=upload
+storeFile=upload-keystore.jks

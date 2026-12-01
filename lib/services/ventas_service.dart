@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 import '../config/env_config.dart';
 import '../models/venta_app.dart';
@@ -172,6 +174,37 @@ class VentasService {
   }
 
   /// Detalle de una venta (GET /api/app/ventas/{id}).
+  /// Descarga el PDF de una venta en el formato indicado (TICKET_80, TICKET_58 o A4)
+  /// y lo guarda en la carpeta de documentos de la app. Devuelve la ruta del archivo.
+  Future<String> descargarPdfVenta(
+    int id, {
+    String formato = 'TICKET_80',
+  }) async {
+    final uri = Uri.parse('${EnvConfig.baseUrl}/ventas/$id/imprimir')
+        .replace(queryParameters: {'formato': formato, 'accion': 'download'});
+    final response = await http.get(
+      uri,
+      headers: {..._headers, 'Accept': 'application/pdf'},
+    );
+    if (response.statusCode != 200) {
+      throw ApiException(mensajeDeErrorApi(response));
+    }
+    final esPdf = (response.headers['content-type'] ?? '').contains('pdf');
+    if (!esPdf) {
+      // Se indica qué llegó (ej. text/html de una redirección) para diagnosticar
+      final tipo = response.headers['content-type'] ?? 'sin content-type';
+      throw ApiException(
+        'El servidor respondió ${response.statusCode} ($tipo) en lugar de un PDF',
+      );
+    }
+    final base = await getApplicationDocumentsDirectory();
+    final carpeta = Directory('${base.path}/ventas_pdf');
+    await carpeta.create(recursive: true);
+    final archivo = File('${carpeta.path}/venta_${id}_$formato.pdf');
+    await archivo.writeAsBytes(response.bodyBytes, flush: true);
+    return archivo.path;
+  }
+
   Future<VentaDetalle> getVenta(int id) async {
     final response = await http.get(
       Uri.parse('${EnvConfig.baseUrl}/app/ventas/$id'),

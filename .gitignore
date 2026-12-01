@@ -1,4 +1,4 @@
-# Miscellaneous
+﻿# Miscellaneous
 *.class
 *.log
 *.pyc
@@ -46,3 +46,24 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secretos: variables de entorno con URLs/credenciales y firma de Android.
+# La clave de subida (.jks) y android/key.properties NUNCA deben subirse.
+.env
+.env.*
+!.env.example
+key.properties
+**/key.properties
+**/*.jks
+**/*.keystore
+
+# Basura del sistema y del editor (en cualquier carpeta, incluida politicas/).
+# politicas/index.html NO se ignora: es la polÃ­tica pÃºblica que se publica.
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*.bak
+*.tmp
+
+politicas/

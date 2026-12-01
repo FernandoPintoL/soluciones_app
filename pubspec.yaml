@@ -40,6 +40,9 @@ dependencies:
   mobile_scanner: ^5.0.0  # Para leer códigos de barra y QR
   image_picker: ^1.0.0    # Para seleccionar imágenes
   flutter_launcher_icons: ^0.14.4
+  url_launcher: ^6.3.3
+  path_provider: ^2.1.6
+  open_filex: ^5.0.0
 
 dev_dependencies:
   flutter_test:

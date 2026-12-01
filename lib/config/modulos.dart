@@ -5,6 +5,7 @@ import '../views/categorias_list_screen.dart';
 import '../views/home_screen.dart';
 import '../views/marcas_list_screen.dart';
 import '../views/movimiento_caja_screen.dart';
+import '../views/movimientos_listado_screen.dart';
 import '../views/productos_list_screen.dart';
 import '../views/reposicion_screen.dart';
 import '../views/stock_movimientos_screen.dart';
@@ -95,6 +96,22 @@ final List<Modulo> modulos = [
     color: _naranja,
     seccion: SeccionModulo.operacion,
     pantalla: () => const MovimientoCajaScreen(esIngreso: true),
+  ),
+  Modulo(
+    id: 'egresos',
+    titulo: 'Egresos',
+    icono: Icons.list_alt,
+    color: _rojo,
+    seccion: SeccionModulo.operacion,
+    pantalla: () => const MovimientosListadoScreen(esIngreso: false),
+  ),
+  Modulo(
+    id: 'ingresos',
+    titulo: 'Ingresos',
+    icono: Icons.list_alt,
+    color: _naranja,
+    seccion: SeccionModulo.operacion,
+    pantalla: () => const MovimientosListadoScreen(esIngreso: true),
   ),
   Modulo(
     id: 'productos',
