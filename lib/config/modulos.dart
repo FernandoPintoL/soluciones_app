@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../views/caja_screen.dart';
 import '../views/categorias_list_screen.dart';
 import '../views/home_screen.dart';
+import '../views/impresora_screen.dart';
 import '../views/marcas_list_screen.dart';
 import '../views/movimiento_caja_screen.dart';
 import '../views/movimientos_listado_screen.dart';
@@ -112,6 +113,14 @@ final List<Modulo> modulos = [
     color: _naranja,
     seccion: SeccionModulo.operacion,
     pantalla: () => const MovimientosListadoScreen(esIngreso: true),
+  ),
+  Modulo(
+    id: 'impresora',
+    titulo: 'Impresora',
+    icono: Icons.print_outlined,
+    color: _gris,
+    seccion: SeccionModulo.operacion,
+    pantalla: () => const ImpresoraScreen(),
   ),
   Modulo(
     id: 'productos',

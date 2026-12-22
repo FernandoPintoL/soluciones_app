@@ -241,6 +241,9 @@ class CatalogosVenta {
   final int monedaId;
   final ClienteVenta? clienteGeneral;
 
+  /// Config. de la empresa: imprimir el ticket automáticamente al registrar la venta
+  final bool imprimirAlCrearVenta;
+
   CatalogosVenta({
     required this.usuarioId,
     required this.almacenId,
@@ -248,6 +251,7 @@ class CatalogosVenta {
     required this.tipoDocumentoId,
     required this.monedaId,
     required this.clienteGeneral,
+    this.imprimirAlCrearVenta = true,
   });
 
   factory CatalogosVenta.fromJson(Map<String, dynamic> json) {
@@ -261,6 +265,8 @@ class CatalogosVenta {
       clienteGeneral: cg is Map
           ? ClienteVenta.fromJson(Map<String, dynamic>.from(cg))
           : null,
+      // Un servidor anterior no manda el campo: se mantiene la impresión automática
+      imprimirAlCrearVenta: json['imprimir_al_crear_venta'] != false,
     );
   }
 }

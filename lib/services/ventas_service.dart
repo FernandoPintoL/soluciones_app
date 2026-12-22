@@ -205,6 +205,25 @@ class VentasService {
     return archivo.path;
   }
 
+  /// Ticket de 80 mm listo para la impresora térmica (bytes ESC/POS).
+  Future<List<int>> getTicketEscpos(int id) async {
+    final response = await http
+        .get(
+          Uri.parse('${EnvConfig.baseUrl}/app/ventas/$id/ticket-escpos'),
+          headers: _headers,
+        )
+        .timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw ApiException(mensajeDeErrorApi(response));
+    }
+    // Una página de error o de redirección no debe llegar a la impresora
+    final tipo = response.headers['content-type'] ?? '';
+    if (!tipo.contains('octet-stream')) {
+      throw ApiException('El servidor no devolvió un ticket para imprimir');
+    }
+    return response.bodyBytes;
+  }
+
   Future<VentaDetalle> getVenta(int id) async {
     final response = await http.get(
       Uri.parse('${EnvConfig.baseUrl}/app/ventas/$id'),

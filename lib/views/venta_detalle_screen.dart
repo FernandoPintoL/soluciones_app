@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/venta_listado.dart';
 import '../services/api_errors.dart';
+import '../services/impresora_service.dart';
 import '../services/ventas_service.dart';
 import '../widgets/etiquetas_venta.dart';
 
@@ -56,6 +57,19 @@ class _VentaDetalleScreenState extends State<VentaDetalleScreen> {
       setState(() => _error = _texto(e));
     } finally {
       if (mounted) setState(() => _cargando = false);
+    }
+  }
+
+  /// Manda el ticket directo a la impresora térmica de la tienda.
+  Future<void> _imprimirEnTermica() async {
+    setState(() => _imprimiendo = true);
+    try {
+      await impresoraService.imprimirVenta(widget.ventaId);
+      _mensaje('Ticket enviado a la impresora');
+    } catch (e) {
+      _mensaje(_texto(e), error: true);
+    } finally {
+      if (mounted) setState(() => _imprimiendo = false);
     }
   }
 
@@ -141,6 +155,11 @@ class _VentaDetalleScreenState extends State<VentaDetalleScreen> {
         actions: [
           IconButton(
             tooltip: 'Descargar PDF',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: venta == null || _imprimiendo ? null : _imprimir,
+          ),
+          IconButton(
+            tooltip: 'Imprimir ticket',
             icon: _imprimiendo
                 ? const SizedBox(
                     width: 18,
@@ -148,7 +167,9 @@ class _VentaDetalleScreenState extends State<VentaDetalleScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.print_outlined),
-            onPressed: venta == null || _imprimiendo ? null : _imprimir,
+            onPressed: venta == null || _imprimiendo
+                ? null
+                : _imprimirEnTermica,
           ),
           IconButton(
             tooltip: 'Actualizar',

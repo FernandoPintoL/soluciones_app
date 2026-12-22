@@ -10,6 +10,7 @@ import '../services/caja_service.dart';
 import '../services/ventas_service.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/dialogo_monto.dart';
+import '../widgets/estado_impresion.dart';
 import '../widgets/selector_cliente.dart';
 import 'barcode_scanner_screen.dart';
 import 'caja_screen.dart';
@@ -698,6 +699,7 @@ class _VentaNuevaScreenState extends State<VentaNuevaScreen> {
     required double cambio,
   }) {
     final numero = venta['numero']?.toString() ?? '';
+    final ventaId = int.tryParse('${venta['id']}');
     final tema = Theme.of(context);
     final estado = AppColores.estado(context);
     return showDialog<void>(
@@ -730,6 +732,13 @@ class _VentaNuevaScreenState extends State<VentaNuevaScreen> {
                 style: tema.textTheme.titleMedium?.copyWith(
                   color: estado.verde,
                 ),
+              ),
+            ],
+            if (ventaId != null && ventaId > 0) ...[
+              const SizedBox(height: 16),
+              EstadoImpresion(
+                ventaId: ventaId,
+                automaticaEmpresa: _catalogos?.imprimirAlCrearVenta ?? true,
               ),
             ],
           ],
