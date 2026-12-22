@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../views/caja_screen.dart';
-import '../views/categorias_list_screen.dart';
-import '../views/home_screen.dart';
-import '../views/impresora_screen.dart';
-import '../views/marcas_list_screen.dart';
-import '../views/movimiento_caja_screen.dart';
-import '../views/movimientos_listado_screen.dart';
-import '../views/productos_list_screen.dart';
-import '../views/reposicion_screen.dart';
-import '../views/stock_movimientos_screen.dart';
-import '../views/unidades_list_screen.dart';
-import '../views/venta_nueva_screen.dart';
-import '../views/ventas_listado_screen.dart';
+import '../views/caja/caja_screen.dart';
+import '../views/categorias/categorias_list_screen.dart';
+import '../views/inicio/home_screen.dart';
+import '../views/impresora/impresora_screen.dart';
+import '../views/marcas/marcas_list_screen.dart';
+import '../views/caja/movimiento_caja_screen.dart';
+import '../views/caja/movimientos_listado_screen.dart';
+import '../views/productos/productos_list_screen.dart';
+import '../views/inventario/reposicion_screen.dart';
+import '../views/inventario/stock_movimientos_screen.dart';
+import '../views/unidades/unidades_list_screen.dart';
+import '../views/ventas/venta_nueva_screen.dart';
+import '../views/ventas/ventas_listado_screen.dart';
 import 'colores_app.dart';
 
 /// Sección del menú y de los accesos del inicio.

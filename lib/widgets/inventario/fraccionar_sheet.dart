@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../config/colores_app.dart';
 
-import '../../services/service_locator.dart';
-import '../campo_formulario.dart';
-import '../colores_almacen.dart';
+import '../../services/comun/service_locator.dart';
+import '../comun/campo_formulario.dart';
+import 'colores_almacen.dart';
 
 /// Bottom sheet para fraccionar un producto padre en su producto hijo dentro
 /// de una ubicación (almacén + sector). Replica el modal "Fraccionar" de la web;

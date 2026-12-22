@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../services/service_locator.dart';
-import '../campo_formulario.dart';
-import '../colores_almacen.dart';
+import '../../services/comun/service_locator.dart';
+import '../comun/campo_formulario.dart';
+import 'colores_almacen.dart';
 
 /// Bottom sheet para transferir stock de un producto a otro almacén.
 /// Replica el modal "Transferir" de Actualizar Stock Masivo (web):

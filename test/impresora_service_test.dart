@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:app_inventario/services/api_errors.dart';
-import 'package:app_inventario/services/impresora_service.dart';
+import 'package:app_inventario/services/comun/api_errors.dart';
+import 'package:app_inventario/services/impresora/impresora_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

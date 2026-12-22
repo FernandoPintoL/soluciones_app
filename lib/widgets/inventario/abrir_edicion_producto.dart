@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../services/service_locator.dart';
-import '../../views/producto_form_screen.dart';
+import '../../services/comun/service_locator.dart';
+import '../../views/productos/producto_form_screen.dart';
 
 /// Abre el formulario de edición del producto [productoId] desde cualquier
 /// pantalla que solo tenga su id.

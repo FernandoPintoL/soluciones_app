@@ -4,13 +4,13 @@ import 'package:provider/provider.dart';
 
 import 'config/colores_app.dart';
 import 'config/env_config.dart';
-import 'providers/auth_provider.dart';
-import 'providers/producto_provider.dart';
-import 'providers/dropdown_provider.dart';
-import 'providers/categoria_provider.dart';
-import 'providers/unidad_medida_provider.dart';
-import 'providers/marca_provider.dart';
-import 'views/splash_screen.dart';
+import 'providers/auth/auth_provider.dart';
+import 'providers/productos/producto_provider.dart';
+import 'providers/productos/dropdown_provider.dart';
+import 'providers/categorias/categoria_provider.dart';
+import 'providers/unidades/unidad_medida_provider.dart';
+import 'providers/marcas/marca_provider.dart';
+import 'views/auth/splash_screen.dart';
 
 Future<void> main() async {
   // Cargar configuración desde .env (fuente de verdad)
